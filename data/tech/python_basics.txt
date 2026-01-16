@@ -1,0 +1,12 @@
+Python is a high-level programming language widely used in software development, data science, and automation.
+
+Python supports multiple programming paradigms, including procedural, object-oriented, and functional programming.
+Common data types in Python include integers, floats, strings, lists, dictionaries, and tuples.
+
+Functions are defined using the def keyword.
+Python code readability is enhanced through indentation.
+
+APIs allow software applications to communicate with each other.
+REST APIs typically use HTTP methods such as GET, POST, PUT, and DELETE.
+
+Python is commonly used to build web applications, automation scripts, and machine learning models.
