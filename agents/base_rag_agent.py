@@ -7,9 +7,11 @@ from llm_client import call_reallm
 from PyPDF2 import PdfReader
 from docx import Document
 from pptx import Presentation
+from agents.base_agents import BaseAgent
 
 
-class BaseRAGAgent:
+
+class BaseRAGAgent(BaseAgent):
     """
     Proper RAG Agent with:
     - Multi-format loaders
@@ -18,6 +20,7 @@ class BaseRAGAgent:
     - Cosine similarity (FAISS IP)
     - Safe scoring (no -inf)
     """
+    is_llm_based = True
 
     def __init__(
         self,
@@ -39,6 +42,7 @@ class BaseRAGAgent:
 
         self._load_and_chunk_documents(data_path)
         self._build_index()
+        
 
         print(f"[DEBUG] {self.name}: chunks={len(self.chunks)}, vectors={self.index.ntotal}")
 
