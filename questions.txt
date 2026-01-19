@@ -1,0 +1,24 @@
+“What is the employee onboarding process?”
+What types of leave are employees usually entitled to?
+Why is employee onboarding important, and how does an effective onboarding program impact productivity and retention?
+What does owning a stock mean?
+What is the difference between the primary market and the secondary market, and what role does each play in the stock market?
+What are REST APIs used for?
+what are gradient descents?
+What makes a contract legally valid?
+What are the main elements required to form a legally binding contract, according to contract law basics?
+
+
+12 * (45 + 7)
+convert 100 celsius to fahrenheit
+is this password strong: Abc123
+rewrite this professionally: pls fix asap
+what time is it now
+sort these numbers 9 3 1 7
+I was born in 1998. Calculate my age.
+Generates hashes like MD5 or SHA256 for input text : Akshar1107
+explain regex ^[a-z]+$
+what language is this: bonjour comment ça va
+If all cats are animals and some animals are pets, what follows?
+Summarize the text: A small boy found an old key buried in the garden behind his house, and every night he wondered what it might open. One evening, he followed a soft golden light to a forgotten door in the fence, where the key fit perfectly. Inside, he discovered a tiny library filled with stories that changed each time he read them. Smiling, he realized the magic wasn’t in the key at all, but in his curiosity that led him there.
+
