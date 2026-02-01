@@ -5,7 +5,24 @@ class PasswordAgent(BaseAgent):
     def __init__(self):
         super().__init__(
             name="PASSWORD",
-            description="Checks password strength"
+            description="""
+            Checks the strength of a password based on length,
+            uppercase letters, lowercase letters, and digits.
+            Use this agent when the user wants to evaluate
+            how strong or weak a password is.
+
+            This agent does NOT store or generate passwords.
+
+            Example queries:
+            - "Check password strength"
+            - "Is this password strong?"
+            - "Evaluate my password"
+            - "How secure is this password?"
+            - "Rate the strength of my password"
+            - "Is this a weak password?"
+            - "Analyze password security"
+            - "Tell me password strength level"
+            """
         )
 
     def query(self, query: str) -> str:

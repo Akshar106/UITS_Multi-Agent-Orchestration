@@ -6,7 +6,23 @@ class TextRewriteAgent(BaseAgent):
     def __init__(self):
         super().__init__(
             name="TEXT_REWRITE",
-            description="Rewrites text to improve clarity or tone"
+            description="""
+            Rewrites text to improve clarity, readability, or tone.
+            Use this agent when the user wants the same meaning
+            expressed more clearly or differently.
+
+            This agent rewrites text without summarizing.
+
+            Example queries:
+            - "Rewrite this text clearly"
+            - "Rephrase this sentence"
+            - "Improve the wording"
+            - "Make this text sound better"
+            - "Rewrite in simple language"
+            - "Rewrite professionally"
+            - "Rewrite for clarity"
+            - "Reword this paragraph"
+            """
         )
 
     def query(self, query: str) -> str:

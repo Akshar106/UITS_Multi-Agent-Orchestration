@@ -1,3 +1,4 @@
+from agents.base_agents import BaseAgent
 import os
 import faiss
 import numpy as np
@@ -7,20 +8,23 @@ from llm_client import call_reallm
 from PyPDF2 import PdfReader
 from docx import Document
 from pptx import Presentation
-from agents.base_agents import BaseAgent
-
 
 
 class BaseRAGAgent(BaseAgent):
     """
-    Proper RAG Agent with:
-    - Multi-format loaders
-    - Chunking
-    - Normalized embeddings
-    - Cosine similarity (FAISS IP)
-    - Safe scoring (no -inf)
+    Base class for all RAG agents.
+
+    Responsibilities:
+    - Router-facing metadata (name, description, embeddings)
+    - Document loading and chunking
+    - FAISS vector search
+    - LLM answering with strict grounding
     """
+
+    agent_type = "rag"
     is_llm_based = True
+    is_embedding_based = True
+    routing_priority = 1
 
     def __init__(
         self,
@@ -29,22 +33,38 @@ class BaseRAGAgent(BaseAgent):
         system_prompt: str,
         chunk_size: int = 500,
         chunk_overlap: int = 100,
+        description: str | None = None,
     ):
-        self.name = name
+        # ✅ ROUTER DESCRIPTION (VERY IMPORTANT)
+        if description is None:
+            description = (
+                f"Answers questions related to {name.lower()} topics using "
+                f"retrieved documents and factual context. "
+                f"Use this agent for domain-specific questions about {name.lower()}."
+            )
+
+        # ✅ CALL BASEAGENT INIT (THIS WAS MISSING)
+        super().__init__(name=name, description=description)
+
+        # ---- RAG CONFIG ----
         self.system_prompt = system_prompt
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
 
         self.embedder = SentenceTransformer("all-MiniLM-L6-v2")
-
         self.chunks: list[str] = []
-        self.index: faiss.Index = None
+        self.index: faiss.Index | None = None
 
+        # ---- BUILD KNOWLEDGE BASE ----
         self._load_and_chunk_documents(data_path)
         self._build_index()
-        
 
-        print(f"[DEBUG] {self.name}: chunks={len(self.chunks)}, vectors={self.index.ntotal}")
+        print(
+            f"[DEBUG] {self.name}: "
+            f"chunks={len(self.chunks)}, vectors={self.index.ntotal}"
+        )
+
+    # ---------------- FILE LOADERS ---------------- #
 
     def _read_txt(self, path: str) -> str:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -75,10 +95,9 @@ class BaseRAGAgent(BaseAgent):
                     texts.append(shape.text)
         return "\n".join(texts)
 
+    # ---------------- CHUNKING ---------------- #
+
     def _chunk_text(self, text: str) -> list[str]:
-        """
-        Character-based chunking with overlap.
-        """
         chunks = []
         start = 0
         length = len(text)
@@ -104,7 +123,6 @@ class BaseRAGAgent(BaseAgent):
 
             try:
                 f = file.lower()
-
                 if f.endswith(".txt"):
                     text = self._read_txt(full_path)
                 elif f.endswith(".pdf"):
@@ -142,67 +160,52 @@ class BaseRAGAgent(BaseAgent):
         self.index = faiss.IndexFlatIP(dim)
         self.index.add(embeddings)
 
+    # ---------------- ROUTING SCORE ---------------- #
+
     def score(self, query: str, k: int = 5) -> float:
-        if self.index.ntotal == 0:
-            return 0.0
+        if not self.index or self.index.ntotal == 0:
+            return -1.0
 
-        k = min(k, self.index.ntotal)  
-
-        query_emb = self.embedder.encode(
-            [query],
-            normalize_embeddings=True
-        )
-
+        k = min(k, self.index.ntotal)
+        query_emb = self.embedder.encode([query], normalize_embeddings=True)
         scores, _ = self.index.search(query_emb, k)
+
         scores = scores[np.isfinite(scores)]
+        return float(np.mean(scores)) if len(scores) else -1.0
 
-        if len(scores) == 0:
-            return 0.0
-
-        return float(np.mean(scores))
+    # ---------------- ANSWER ---------------- #
 
     def query(self, question: str, k: int = 5) -> str:
-        if self.index.ntotal == 0:
+        if not self.index or self.index.ntotal == 0:
             return "I don't know"
 
         k = min(k, self.index.ntotal)
-
-        query_emb = self.embedder.encode(
-            [question],
-            normalize_embeddings=True
-        )
-
+        query_emb = self.embedder.encode([question], normalize_embeddings=True)
         _, indices = self.index.search(query_emb, k)
 
-        top_chunks = [
-            self.chunks[i]
-            for i in indices[0]
-            if i >= 0
-        ]
-
+        top_chunks = [self.chunks[i] for i in indices[0] if i >= 0]
         if not top_chunks:
             return "I don't know"
 
         context = "\n\n".join(top_chunks)
-
         if len(context.strip()) < 50:
             return "I don't know"
 
         context = context[:6000]
 
-        user_prompt = f"""Answer the question using ONLY the context below.
-    If the answer is not present, say exactly: "I don't know".
+        prompt = f"""Answer the question using ONLY the context below.
+If the answer is not present, say exactly: "I don't know".
 
-    Context:
-    {context}
+Context:
+{context}
 
-    Question:
-    {question}
-    """
+Question:
+{question}
+"""
 
         response = call_reallm(
             systemPrompt=self.system_prompt,
-            prompt=user_prompt
+            prompt=prompt
         )
 
         return response.strip() if response else "I don't know"

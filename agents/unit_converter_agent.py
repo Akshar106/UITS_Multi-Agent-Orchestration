@@ -5,7 +5,23 @@ class UnitConverterAgent(BaseAgent):
     def __init__(self):
         super().__init__(
             name="UNIT_CONVERTER",
-            description="Converts units like meters to kilometers, Celsius to Fahrenheit"
+            description="""
+            Converts values between different measurement units.
+            Use this agent when the user wants unit conversions
+            such as temperature, distance, or measurement changes.
+
+            This agent performs conversions, not calculations.
+
+            Example queries:
+            - "Convert Celsius to Fahrenheit"
+            - "Change 100°C to Fahrenheit"
+            - "Convert temperature units"
+            - "Convert Fahrenheit to Celsius"
+            - "What is 32°F in Celsius?"
+            - "Convert this temperature value"
+            - "Temperature unit conversion"
+            - "Change temperature scale"
+            """
         )
 
     def query(self, query: str) -> str:
