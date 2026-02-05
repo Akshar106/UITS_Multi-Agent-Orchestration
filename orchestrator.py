@@ -43,7 +43,6 @@ from agents.string_contains_agent import string_contains_agent
 from agents.string_index_agent import string_index_agent
 from agents.string_startswith_agent import string_startswith_agent
 from agents.string_endswith_agent import string_endswith_agent
-#from agents.prefix_suffix_check_agent import string_prefix_suffix_agent
 from agents.palindrome_agent import palindrome_agent
 from agents.anagram_agent import anagram_agent
 from agents.password_agent import password_agent
@@ -57,13 +56,11 @@ from agents.base64_decode_agent import base64_decode_agent
 from agents.binary_decimal_agent import binary_decimal_agent
 from agents.roman_numeral_agent import roman_numeral_agent
 from agents.string_ascii_sum_agent import string_ascii_sum_agent
-#from agents.currency_formatter_agent import currency_formatter_agent
 from agents.file_size_formatter_agent import file_size_formatter_agent
 from agents.json_pretty_agent import json_pretty_agent
 from agents.timestamp_converter_agent import timestamp_converter_agent
 from agents.age_agent import age_agent
 from agents.calculator_agent import calculator_agent
-#from agents.percentage_agent import percentage_agent
 from agents.percentage_difference_agent import percentage_difference_agent
 from agents.percentage_of_total_agent import percentage_of_total_agent
 from agents.numeric_sum_agent import numeric_sum_agent
@@ -73,17 +70,17 @@ from agents.numeric_median_agent import numeric_median_agent
 from agents.numeric_mode_agent import numeric_mode_agent
 from agents.numeric_min_agent import numeric_min_agent
 from agents.numeric_max_agent import numeric_max_agent
-#from agents.numeric_count_agent import numeric_count_agent
 from agents.numeric_range_width_agent import numeric_range_width_agent
 from agents.numeric_comparison_agent import numeric_comparison_agent
 from agents.numeric_sign_agent import numeric_sign_agent
 from agents.even_odd_agent import even_odd_agent
 from agents.prime_number_agent import prime_number_agent
 from agents.leap_year_agent import leap_year_agent
-#from agents.random_number_agent import random_number_agent
 from routing_rules import rule_based_tool_match
 from llm_client import call_reallm
 from validator import validate
+from agents.google_search_agent import google_search_agent
+from agents.github_search_agent import github_search_agent
 
 
 AGENTS = [
@@ -170,6 +167,8 @@ AGENTS = [
     logic_reasoning_agent,
     tone_rewriter_agent,
     list_extractor_agent,
+    google_search_agent,
+    github_search_agent
 ]
 
 AGENTS = list({a.name: a for a in AGENTS}.values())
@@ -252,7 +251,6 @@ def main_agent(query: str) -> dict:
         chosen_agent = best
         routing = "embedding"
 
-    # 4️⃣ EXECUTION
     answer = chosen_agent.query(query)
 
     if chosen_agent.is_llm_based:
